@@ -1,0 +1,15 @@
+# Il sito è una pagina statica: niente da costruire.
+# La cartella netlify/functions contiene solo la funzione che manda le notifiche della tessera.
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Il file che riceve le notifiche va sempre riletto aggiornato
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+    Service-Worker-Allowed = "/"

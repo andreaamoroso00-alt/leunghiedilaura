@@ -1,0 +1,15 @@
+{
+  "name": "Tessera fedeltà – Le unghie di Laura",
+  "short_name": "Tessera Laura",
+  "start_url": "../tessera.html",
+  "scope": "../",
+  "display": "standalone",
+  "background_color": "#faf5f5",
+  "theme_color": "#9a5470",
+  "lang": "it",
+  "icons": [
+    { "src": "icona-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icona-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icona-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
