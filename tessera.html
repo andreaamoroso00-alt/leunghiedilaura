@@ -43,10 +43,11 @@
   .stamp{width:100%;max-width:38px;aspect-ratio:3/4;display:grid;place-items:center;color:#f3cdd6;font-size:12px}
   .stamp{position:relative}
   .stamp .hl{display:none}.stamp.on .hl{display:inline}
-  .stamp>span{position:absolute;top:58%;left:50%;transform:translate(-50%,-50%)}
+  .stamp>span{position:absolute;top:69%;left:50%;transform:translate(-50%,-50%)}
   .stamp svg{width:100%;height:100%;overflow:visible}
   .stamp .d{fill:none;stroke:rgba(243,205,214,.55);stroke-width:1.2}
-  .stamp.on .d{fill:url(#smalto);stroke:none;filter:drop-shadow(0 3px 4px rgba(40,10,25,.35))}
+  .stamp.on .tappo{fill:#5e3046;stroke:rgba(243,205,214,.6);stroke-width:1}
+  .stamp.on .d:not(.tappo){fill:url(#smalto);stroke:none;filter:drop-shadow(0 3px 4px rgba(40,10,25,.35))}
   .stamp.prize .d{stroke:#f3cdd6;stroke-width:1.4;stroke-dasharray:3 2.5}
   .card-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;font-size:13px;color:#f3cdd6}
   .card-foot b{display:block;font-size:15px;color:#fff;font-weight:600}
@@ -195,7 +196,7 @@ async function leggi(codice){
   return r.json();
 }
 
-const GOCCIA = '<svg viewBox="0 0 30 40" aria-hidden="true"><path class="d" d="M15 2C15 2 4 16 4 25a11 11 0 0022 0C26 16 15 2 15 2z"/><path d="M10 24c0-3 2-7 3.5-9" fill="none" stroke="rgba(255,255,255,.7)" stroke-width="1.6" stroke-linecap="round" class="hl"/></svg>';
+const SMALTO = '<svg viewBox="0 0 30 40" aria-hidden="true"><rect class="d tappo" x="11.5" y="0.5" width="7" height="15" rx="1.5"/><rect class="d tappo" x="9.5" y="15.5" width="11" height="3.5" rx="1"/><path class="d" d="M8 19h14q4 0 4 5v9q0 6-6 6H10q-6 0-6-6v-9q0-5 4-5z"/><path d="M8.5 24v8" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.8" stroke-linecap="round" class="hl"/></svg>';
 const STELLA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.6 3.9 2.6 6.4 6.6 7.3-4 .9-6 3.4-6.6 7.3-.6-3.9-2.6-6.4-6.6-7.3 4-.9 6-3.4 6.6-7.3z"/><circle cx="18.5" cy="18.5" r="2"/></svg>';
 
 function disegna(codice, t){
@@ -209,7 +210,7 @@ function disegna(codice, t){
     const d = document.createElement("div");
     const ultimo = i === totale - 1;
     d.className = "stamp" + (i < timbri ? " on" : "") + (ultimo && i >= timbri ? " prize" : "");
-    d.innerHTML = GOCCIA + (ultimo && i >= timbri ? '<span>★</span>' : "");
+    d.innerHTML = SMALTO + (ultimo && i >= timbri ? '<span>★</span>' : "");
     d.setAttribute("aria-label", i < timbri ? "Timbro " + (i+1) : (ultimo ? "Premio" : "Vuoto"));
     s.appendChild(d);
   }
