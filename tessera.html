@@ -301,7 +301,7 @@ async function apri(codice){
   show("loading");
   try {
     const t = await leggi(codice);
-    if (!t.ok){ localStorage.removeItem(KEY); show("join"); return false; }
+    if (!t.ok || !("timbri" in t)){ localStorage.removeItem(KEY); show("join"); return false; }
     disegna(codice, t); return true;
   } catch (e) {
     $("loading").textContent = "Non riesco a caricare la tessera in questo momento. Riprova tra poco.";
