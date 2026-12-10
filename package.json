@@ -1,0 +1,8 @@
+{
+  "name": "leunghiedilaura",
+  "private": true,
+  "description": "Sito di Laura. Serve solo per la funzione che manda le notifiche della tessera.",
+  "dependencies": {
+    "web-push": "^3.6.7"
+  }
+}

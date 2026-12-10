@@ -45,3 +45,22 @@ Nella scheda **Disponibilità** una riga per ogni orario libero:
 - Il foglio resta privato: il sito riceve solo giorni e orari liberi.
 - Se in futuro si modifica lo script, bisogna fare **Esegui il deployment → Gestisci deployment → Modifica → Nuova versione**, così l'URL resta lo stesso.
 - Gmail gratuito permette circa 100 email al giorno inviate da script: per un'attività come questa è più che sufficiente.
+
+# Tessera fedeltà
+
+Con lo script aggiornato il foglio gestisce anche la tessera fedeltà delle clienti (pagina `tessera.html` del sito).
+
+## Aggiornare lo script (una volta sola)
+1. Nel foglio: **Estensioni → Apps Script**.
+2. Cancella tutto il contenuto di `Codice.gs`, incolla quello nuovo e premi **Salva**.
+3. Nel menu a tendina delle funzioni scegli **setupTessere** e premi **Esegui** (se chiede di nuovo l'autorizzazione, dai il consenso come la prima volta: ora lo script deve anche poter mandare le notifiche).
+4. **Esegui il deployment → Gestisci deployment → matita (Modifica) → Versione: Nuova versione → Esegui il deployment**. L'URL resta lo stesso.
+5. Ricarica il foglio: in alto compare il menu **💅 Tessera**. Scegli **Imposta il codice segreto delle notifiche…** e incolla il codice che ti dà Andrea.
+
+## Come si usa
+- Scheda **Impostazioni tessera**: quanti timbri servono per il premio e qual è il premio. Le clienti lo vedono sulla loro tessera.
+- Scheda **Tessere**: una riga per cliente. Dopo un appuntamento, aumenta di 1 il numero in **Timbri** (la cliente ti mostra il codice sulla sua tessera). Quando le dai il premio, rimetti **Timbri** a 0 e aumenta **Premi ricevuti**.
+- Non toccare la colonna **Notifiche**: la riempie il sito quando la cliente attiva gli avvisi.
+- Menu **💅 Tessera → Manda un avviso**: scrivi il messaggio e arriva sul telefono di chi ha attivato le notifiche e accettato gli avvisi.
+- Menu **💅 Tessera → Avvisa: ci sono nuove date libere**: messaggio già pronto, da usare quando aggiungi orari.
+- Il sito vede solo nome di battesimo e timbri: il telefono resta nel foglio.

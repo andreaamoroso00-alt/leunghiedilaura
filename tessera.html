@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tessera fedeltà – Le unghie di Laura</title>
+<meta name="theme-color" content="#9a5470">
+<link rel="manifest" href="tessera/manifest.webmanifest">
+<link rel="apple-touch-icon" href="tessera/icona-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tessera Laura">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--base:#faf5f5;--paper:#fff;--plum:#4a2c3a;--soft:#7d6670;--line:#eddfe3;--lacquer:#9a5470;--blush:#f5e1e6;--lilac:#e6aebb;--ok:#2f7a57}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--base);color:var(--plum);font:16px/1.55 Figtree,system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+  a{color:inherit}
+  :focus-visible{outline:3px solid var(--lacquer);outline-offset:3px;border-radius:6px}
+  h1,h2{font-family:"Bricolage Grotesque",sans-serif;line-height:1.05;margin:0;letter-spacing:-.02em}
+  p{margin:0}
+  .wrap{max-width:460px;margin:0 auto;padding:18px 20px 40px}
+  .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .top a{font-size:14px;color:var(--soft);text-decoration:none}
+  .top .brand{display:flex;align-items:center;gap:8px;font:800 17px "Bricolage Grotesque",sans-serif;color:var(--plum)}
+  .top .brand img{width:34px;height:auto}
+  .esempio{background:var(--plum);color:#fff;font-size:13px;text-align:center;padding:7px 12px}
+
+  /* la tessera */
+  .card{position:relative;border-radius:22px;padding:24px 24px 20px;color:#fff;overflow:hidden;
+        background:radial-gradient(120% 90% at 0% 0%,#b8728f 0%,transparent 55%),linear-gradient(150deg,#9a5470 0%,#80445e 55%,#5e3046 100%);
+        box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 28px 50px -24px rgba(74,44,58,.75)}
+  .card::before{content:"";position:absolute;inset:0;pointer-events:none;
+        background:linear-gradient(115deg,transparent 30%,rgba(255,235,242,.22) 45%,rgba(230,174,187,.12) 52%,transparent 66%)}
+  .card::after{content:"";position:absolute;inset:10px;border:1px solid rgba(230,174,187,.35);border-radius:15px;pointer-events:none}
+  .card>*{position:relative;z-index:1}
+  .card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .card-head small{display:block;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#f3cdd6;font-weight:500}
+  .card-head h1{font:600 24px/1.15 "Bricolage Grotesque",sans-serif;margin-top:6px;letter-spacing:.01em}
+  .card-head img{width:46px;height:46px;border-radius:50%;background:#fff;padding:4px;object-fit:contain;flex:none;box-shadow:0 0 0 1px rgba(230,174,187,.6)}
+  .stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 10px;margin:20px 0 18px;justify-items:center}
+  .stamp{width:100%;max-width:38px;aspect-ratio:3/4;display:grid;place-items:center;color:#f3cdd6;font-size:12px}
+  .stamp{position:relative}
+  .stamp .hl{display:none}.stamp.on .hl{display:inline}
+  .stamp>span{position:absolute;top:69%;left:50%;transform:translate(-50%,-50%)}
+  .stamp svg{width:100%;height:100%;overflow:visible}
+  .stamp .d{fill:none;stroke:rgba(243,205,214,.55);stroke-width:1.2}
+  .stamp.on .tappo{fill:#5e3046;stroke:rgba(243,205,214,.6);stroke-width:1}
+  .stamp.on .d:not(.tappo){fill:url(#smalto);stroke:none;filter:drop-shadow(0 3px 4px rgba(40,10,25,.35))}
+  .stamp.prize .d{stroke:#f3cdd6;stroke-width:1.4;stroke-dasharray:3 2.5}
+  .card-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;font-size:13px;color:#f3cdd6}
+  .card-foot b{display:block;font-size:15px;color:#fff;font-weight:600}
+  .code{font:500 14px ui-monospace,Menlo,monospace;letter-spacing:.22em;border:1px solid rgba(230,174,187,.5);border-radius:8px;padding:5px 10px;white-space:nowrap;color:#fff}
+  .goal{margin-top:16px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+  .goal.ready{border-color:var(--ok);background:#eef7f1}
+  .goal h2{font-size:20px}
+  .goal p{color:var(--soft);margin-top:6px;font-size:15px}
+
+  .box{margin-top:16px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px}
+  .box h2{font-size:19px;margin-bottom:6px}
+  .box p{color:var(--soft);font-size:15px}
+  .box ol{margin:10px 0 0;padding-left:20px;color:var(--soft);font-size:15px}
+  .box ol li{margin:4px 0}
+  .ico{display:inline-block;vertical-align:-3px;width:18px;height:18px}
+  .btn{display:inline-block;background:var(--plum);color:#fff;text-decoration:none;border-radius:999px;padding:12px 22px;border:0;font:inherit;font-weight:600;cursor:pointer;margin-top:12px}
+  .btn:hover{background:var(--lacquer)}
+  .btn[disabled]{opacity:.55;cursor:default}
+  .btn.ghost{background:transparent;color:var(--plum);border:1.5px solid var(--line)}
+  .ok{color:var(--ok)!important;font-weight:600}
+  .err{color:#b3261e!important}
+
+  /* iscrizione */
+  .intro h1{font-size:clamp(34px,9vw,44px)}
+  .intro p{color:var(--soft);margin-top:12px;font-size:17px}
+  form{margin-top:20px;background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:18px}
+  label{display:block;font-weight:600;font-size:14px;margin:12px 0 6px}
+  label:first-child{margin-top:0}
+  input[type=text],input[type=tel]{width:100%;font:inherit;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--plum)}
+  input:focus{outline:none;border-color:var(--lacquer)}
+  .check{display:flex;gap:10px;align-items:flex-start;font-weight:400;color:var(--soft);font-size:14px;margin-top:14px}
+  .check input{margin-top:3px;width:18px;height:18px;accent-color:var(--lacquer);flex:none}
+  .trap{position:absolute;left:-9999px}
+  .small{font-size:13px;color:var(--soft);margin-top:14px;text-align:center}
+  .small button{background:none;border:0;padding:0;font:inherit;color:var(--lacquer);text-decoration:underline;cursor:pointer}
+  [hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="esempio" id="esempio" hidden>Esempio: tessera finta per vedere come appare. Quella vera funziona sul sito.</div>
+<div class="wrap">
+  <div class="top">
+    <a class="brand" href="./"><img src="tessera/logo.png" alt="">Le unghie di Laura</a>
+    <a href="./#prenota">Prenota →</a>
+  </div>
+
+  <p id="loading" style="color:var(--soft)">Carico la tua tessera…</p>
+
+  <!-- 1. Nuova tessera -->
+  <section id="join" hidden>
+    <div class="intro">
+      <h1>La tua tessera fedeltà</h1>
+      <p>A ogni appuntamento Laura ti aggiunge un timbro. Raggiunti i timbri, c'è un regalo per te. Sta nel telefono, come un'app: niente cartoncini da perdere.</p>
+    </div>
+    <form id="join-form" novalidate>
+      <label for="nome">Nome e cognome</label>
+      <input type="text" id="nome" autocomplete="name" required maxlength="60">
+      <label for="tel">Telefono</label>
+      <input type="tel" id="tel" autocomplete="tel" required maxlength="30" placeholder="Lo stesso che usi con Laura">
+      <input class="trap" type="text" id="sito" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="check"><input type="checkbox" id="privacy" required> <span>Accetto che Laura conservi nome e telefono per gestire la mia tessera. Non li vede nessun altro.</span></label>
+      <label class="check"><input type="checkbox" id="promo"> <span>Voglio ricevere avvisi su promo e nuove date libere (puoi cambiare idea quando vuoi).</span></label>
+      <button class="btn" type="submit" id="join-btn">Crea la mia tessera</button>
+      <p class="err" id="join-err" style="margin-top:10px" hidden></p>
+    </form>
+    <p class="small">Hai già una tessera su un altro telefono? <button type="button" id="have-code">Inserisci il tuo codice</button></p>
+    <form id="code-form" hidden novalidate>
+      <label for="codice">Codice della tessera</label>
+      <input type="text" id="codice" maxlength="8" autocapitalize="characters" placeholder="Es. K7PM3QXA">
+      <button class="btn" type="submit">Apri la tessera</button>
+      <p class="err" id="code-err" style="margin-top:10px" hidden></p>
+      <p class="small" style="text-align:left">Non lo ricordi? Scrivi a Laura su <a href="https://wa.me/393475090310" target="_blank" rel="noopener">WhatsApp</a>: te lo ritrova lei.</p>
+    </form>
+  </section>
+
+  <!-- 2. La tessera -->
+  <section id="view" hidden>
+    <div class="card" aria-label="Tessera fedeltà">
+      <div class="card-head">
+        <div><small>Tessera fedeltà</small><h1 id="v-nome">—</h1></div>
+        <img src="tessera/logo.png" alt="Le unghie di Laura">
+      </div>
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="smalto" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#f6dbe2"/><stop offset="1" stop-color="#e6aebb"/></linearGradient></defs></svg>
+      <div class="stamps" id="stamps"></div>
+      <div class="card-foot">
+        <div><b id="v-count">0 timbri</b>Mostra il codice a Laura</div>
+        <span class="code" id="v-code">—</span>
+      </div>
+    </div>
+
+    <div class="goal" id="goal"><h2 id="goal-t"></h2><p id="goal-p"></p></div>
+
+    <div class="box" id="install" hidden>
+      <h2>Mettila sul telefono</h2>
+      <div id="install-ios" hidden>
+        <p>Così la trovi tra le app e puoi ricevere gli avvisi di Laura. Da Safari:</p>
+        <ol>
+          <li>tocca <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4l4 4"/><path d="M6 11H5a1 1 0 00-1 1v8a1 1 0 001 1h14a1 1 0 001-1v-8a1 1 0 00-1-1h-1"/></svg> <b>Condividi</b> in basso;</li>
+          <li>scegli <b>Aggiungi alla schermata Home</b>;</li>
+          <li>apri la tessera dall'icona di Laura e tocca <b>Attiva le notifiche</b>.</li>
+        </ol>
+      </div>
+      <div id="install-android" hidden>
+        <p>Così la trovi tra le app, come le altre.</p>
+        <button class="btn" type="button" id="install-btn">Aggiungi alla schermata Home</button>
+      </div>
+      <div id="install-other" hidden>
+        <p>Apri questa pagina dal telefono e aggiungila alla schermata Home: la trovi tra le app e ricevi gli avvisi di Laura.</p>
+      </div>
+    </div>
+
+    <div class="box" id="notify" hidden>
+      <h2>Avvisi di Laura</h2>
+      <p id="notify-p">Ricevi una notifica quando ci sono promo o nuove date libere.</p>
+      <button class="btn" type="button" id="notify-btn">Attiva le notifiche</button>
+      <p id="notify-msg" style="margin-top:10px" hidden></p>
+    </div>
+
+    <p class="small">Il codice serve se cambi telefono: tienilo da parte. <button type="button" id="refresh">Aggiorna i timbri</button></p>
+  </section>
+</div>
+
+<script>
+const API_URL = "https://script.google.com/macros/s/AKfycbzBYdQItvR_8EHnUeY1T6tye3b-twXjW0hF-M4-nvzzWSum81y8h5GVj_VDaigRbvpKbQ/exec";
+const VAPID_PUBLIC = "BAznHs-OoMZRwIwAbQ46yeFdKdYIfUzQqx-Sorc9RPco2vlohbXic81D9LoOeW0YJvTL5T8Rsxh4Md3Zotpna20";
+const KEY = "tessera-laura";
+const $ = id => document.getElementById(id);
+
+// Sulla copia su Claude (o con ?esempio) la pagina non può raggiungere il foglio: mostra una tessera finta.
+const ESEMPIO = !!window.claude || new URLSearchParams(location.search).has("esempio");
+const DATI_ESEMPIO = { ok:true, nome:"Giulia", timbri:3, totale:10, premio:"", attiva:true, notifiche:false };
+
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const standalone = window.matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const pushOk = "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+
+function show(id){ ["loading","join","view"].forEach(x => $(x).hidden = x !== id); }
+
+async function api(body){
+  const r = await fetch(API_URL, { method:"POST", body: JSON.stringify({ sito:"", ...body }) });
+  return r.json();
+}
+async function leggi(codice){
+  if (ESEMPIO) return DATI_ESEMPIO;
+  const r = await fetch(API_URL + "?tessera=" + encodeURIComponent(codice), { cache:"no-store" });
+  return r.json();
+}
+
+const SMALTO = '<svg viewBox="0 0 30 40" aria-hidden="true"><rect class="d tappo" x="11.5" y="0.5" width="7" height="15" rx="1.5"/><rect class="d tappo" x="9.5" y="15.5" width="11" height="3.5" rx="1"/><path class="d" d="M8 19h14q4 0 4 5v9q0 6-6 6H10q-6 0-6-6v-9q0-5 4-5z"/><path d="M8.5 24v8" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="1.8" stroke-linecap="round" class="hl"/></svg>';
+const STELLA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.6 3.9 2.6 6.4 6.6 7.3-4 .9-6 3.4-6.6 7.3-.6-3.9-2.6-6.4-6.6-7.3 4-.9 6-3.4 6.6-7.3z"/><circle cx="18.5" cy="18.5" r="2"/></svg>';
+
+function disegna(codice, t){
+  const totale = t.totale || 10, timbri = Math.min(t.timbri || 0, totale);
+  $("v-nome").textContent = t.nome || "Cliente";
+  $("v-code").textContent = codice;
+  $("v-count").textContent = timbri === 1 ? "1 timbro" : timbri + " timbri";
+  const s = $("stamps"); s.innerHTML = "";
+  s.style.gridTemplateColumns = "repeat(" + (totale <= 8 ? 4 : 5) + ",1fr)";
+  for (let i = 0; i < totale; i++){
+    const d = document.createElement("div");
+    const ultimo = i === totale - 1;
+    d.className = "stamp" + (i < timbri ? " on" : "") + (ultimo && i >= timbri ? " prize" : "");
+    d.innerHTML = SMALTO + (ultimo && i >= timbri ? '<span>★</span>' : "");
+    d.setAttribute("aria-label", i < timbri ? "Timbro " + (i+1) : (ultimo ? "Premio" : "Vuoto"));
+    s.appendChild(d);
+  }
+  const premio = (t.premio || "").trim();
+  const premioNoto = premio && !/da definire/i.test(premio);
+  const manca = totale - timbri;
+  $("goal").classList.toggle("ready", manca <= 0);
+  if (manca <= 0){
+    $("goal-t").textContent = "Hai completato la tessera! 🎉";
+    $("goal-p").textContent = premioNoto ? "Al prossimo appuntamento Laura ti dà il tuo premio: " + premio + "." : "Al prossimo appuntamento Laura ti dà il tuo premio.";
+  } else {
+    $("goal-t").textContent = manca === 1 ? "Ti manca 1 timbro" : "Ti mancano " + manca + " timbri";
+    $("goal-p").textContent = premioNoto ? "Al " + totale + "° timbro ricevi: " + premio + "." : "Al " + totale + "° timbro c'è un regalo per te.";
+  }
+
+  // installazione e notifiche
+  $("install").hidden = standalone;
+  $("install-ios").hidden = !isIOS;
+  $("install-android").hidden = isIOS || !promptInstall;
+  $("install-other").hidden = isIOS || !!promptInstall;
+  const notificaPossibile = pushOk && (!isIOS || standalone);
+  $("notify").hidden = !notificaPossibile && !ESEMPIO;
+  aggiornaNotifiche(t.notifiche);
+  show("view");
+}
+
+function aggiornaNotifiche(attive){
+  const perm = "Notification" in window ? Notification.permission : "default";
+  if (perm === "denied"){
+    $("notify-p").textContent = "Le notifiche sono bloccate per questa pagina. Puoi riattivarle dalle impostazioni del telefono.";
+    $("notify-btn").hidden = true; return;
+  }
+  if (attive && perm === "granted"){
+    $("notify-p").innerHTML = '<span class="ok">Notifiche attive.</span> Ti avviso io quando ci sono promo o nuove date.';
+    $("notify-btn").hidden = false; $("notify-btn").textContent = "Disattiva le notifiche"; $("notify-btn").className = "btn ghost";
+    $("notify-btn").dataset.on = "1";
+  } else {
+    $("notify-p").textContent = "Ricevi una notifica quando ci sono promo o nuove date libere.";
+    $("notify-btn").hidden = false; $("notify-btn").textContent = "Attiva le notifiche"; $("notify-btn").className = "btn";
+    $("notify-btn").dataset.on = "";
+  }
+}
+
+function chiave(base64){
+  const p = "=".repeat((4 - base64.length % 4) % 4);
+  const b = atob((base64 + p).replace(/-/g, "+").replace(/_/g, "/"));
+  return Uint8Array.from(b, c => c.charCodeAt(0));
+}
+
+$("notify-btn").addEventListener("click", async () => {
+  const codice = localStorage.getItem(KEY), btn = $("notify-btn"), msg = $("notify-msg");
+  msg.hidden = true;
+  if (ESEMPIO){ msg.hidden = false; msg.className = ""; msg.textContent = "Nell'esempio le notifiche non partono: provale sul sito."; return; }
+  btn.disabled = true;
+  try {
+    const reg = await navigator.serviceWorker.register("sw.js");
+    await navigator.serviceWorker.ready;
+    if (btn.dataset.on){
+      const sub = await reg.pushManager.getSubscription();
+      if (sub) await sub.unsubscribe();
+      await api({ action:"tessera_notifiche", codice, iscrizione:null });
+      aggiornaNotifiche(false);
+    } else {
+      const perm = await Notification.requestPermission();
+      if (perm !== "granted"){ aggiornaNotifiche(false); return; }
+      const sub = await reg.pushManager.subscribe({ userVisibleOnly:true, applicationServerKey: chiave(VAPID_PUBLIC) });
+      const r = await api({ action:"tessera_notifiche", codice, iscrizione: sub.toJSON(), promo:true });
+      if (!r.ok) throw new Error(r.reason);
+      aggiornaNotifiche(true);
+    }
+  } catch (e) {
+    msg.hidden = false; msg.className = "err"; msg.textContent = "Non sono riuscita ad attivarle. Riprova tra poco.";
+  } finally { btn.disabled = false; }
+});
+
+// Android: pulsante "aggiungi alla schermata Home"
+let promptInstall = null;
+window.addEventListener("beforeinstallprompt", e => {
+  e.preventDefault(); promptInstall = e;
+  if (!$("view").hidden){ $("install-android").hidden = false; $("install-other").hidden = true; }
+});
+$("install-btn").addEventListener("click", async () => {
+  if (!promptInstall) return;
+  promptInstall.prompt(); await promptInstall.userChoice; promptInstall = null; $("install").hidden = true;
+});
+
+async function apri(codice){
+  show("loading");
+  try {
+    const t = await leggi(codice);
+    if (!t.ok || !("timbri" in t)){ localStorage.removeItem(KEY); show("join"); return false; }
+    disegna(codice, t); return true;
+  } catch (e) {
+    $("loading").textContent = "Non riesco a caricare la tessera in questo momento. Riprova tra poco.";
+    return null;
+  }
+}
+
+$("join-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const err = $("join-err"); err.hidden = true;
+  const nome = $("nome").value.trim(), telefono = $("tel").value.trim();
+  if (!nome){ err.hidden = false; err.textContent = "Scrivi il tuo nome."; return; }
+  if (!/^[+\d][\d\s./-]{5,}$/.test(telefono)){ err.hidden = false; err.textContent = "Controlla il numero di telefono."; return; }
+  if (!$("privacy").checked){ err.hidden = false; err.textContent = "Per creare la tessera serve il consenso a conservare nome e telefono."; return; }
+  if (ESEMPIO){ localStorage.setItem(KEY, "ESEMPIO1"); DATI_ESEMPIO.nome = nome.split(/\s+/)[0]; DATI_ESEMPIO.timbri = 0; apri("ESEMPIO1"); return; }
+  $("join-btn").disabled = true;
+  try {
+    const r = await api({ action:"tessera_nuova", nome, telefono, privacy:true, promo:$("promo").checked, sito:$("sito").value });
+    if (!r.ok) throw new Error(r.reason);
+    if (!r.codice){ err.hidden = false; err.textContent = "Grazie!"; return; }
+    localStorage.setItem(KEY, r.codice);
+    apri(r.codice);
+  } catch (e2) {
+    err.hidden = false; err.textContent = "Non sono riuscita a creare la tessera. Riprova tra poco o scrivi a Laura su WhatsApp.";
+  } finally { $("join-btn").disabled = false; }
+});
+
+$("have-code").addEventListener("click", () => { $("code-form").hidden = false; $("codice").focus(); });
+$("code-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const c = $("codice").value.trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const err = $("code-err"); err.hidden = true;
+  if (c.length !== 8){ err.hidden = false; err.textContent = "Il codice ha 8 caratteri tra lettere e numeri."; return; }
+  if (ESEMPIO){ localStorage.setItem(KEY, c); apri(c); return; }
+  const ok = await apri(c);
+  if (ok){ localStorage.setItem(KEY, c); }
+  else if (ok === false){ show("join"); $("code-form").hidden = false; err.hidden = false; err.textContent = "Non trovo questo codice: controlla di averlo scritto giusto."; }
+});
+$("refresh").addEventListener("click", () => { const c = localStorage.getItem(KEY); if (c) apri(c); });
+
+// Avvio
+$("esempio").hidden = !ESEMPIO;
+if (pushOk && !ESEMPIO) navigator.serviceWorker.register("sw.js").catch(() => {});
+const salvato = localStorage.getItem(KEY);
+if (salvato) apri(salvato); else show("join");
+</script>
+</body>
+</html>
