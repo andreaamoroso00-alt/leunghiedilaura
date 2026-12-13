@@ -201,6 +201,7 @@
   /* listino as colour chart */
   .chart{margin-top:36px;background:var(--paper);border-radius:28px;padding:10px 28px}
   .group{padding:18px 0;border-bottom:1px solid var(--line)}
+  .group:has(+ .pricenote:empty){border-bottom:0}
   .group:last-child{border-bottom:0}
   .group h3{font-size:22px;font-weight:600;margin:6px 0 8px}
   .row{display:grid;grid-template-columns:46px 1fr auto;gap:14px;align-items:center;padding:10px 0}
@@ -465,7 +466,7 @@
       <p class="lead">Un appuntamento da Laura è anche un momento tutto per te.</p>
       <ul class="perks">
         <li><span aria-hidden="true">📺</span>La TV accesa, se ti va</li>
-        <li><span aria-hidden="true">☕</span>Un caffè appena fatto</li>
+        <li><span aria-hidden="true">☕</span>Un caffè o una tisana</li>
         <li><span aria-hidden="true">💧</span>Acqua sempre a disposizione</li>
         <li><span aria-hidden="true">💬</span>E due chiacchiere, quante ne vuoi</li>
       </ul>
@@ -611,8 +612,7 @@ const BIZ = {
   ],
   rules: [
     "Disdette gratuite fino a 24 ore prima.",
-    "Oltre 15 minuti di ritardo il servizio potrebbe essere accorciato.",
-    "Puoi pagare in contanti, con PayPal o con Satispay.",
+    "Oltre i 15 minuti di ritardo il servizio potrebbe essere annullato o rivisto.",
     "Hai allergie o unghie molto fragili? Dimmelo prima dell'appuntamento."
   ]
 };
@@ -654,7 +654,7 @@ const SERVICE_PHOTOS = {
 const $ = id => document.getElementById(id);
 $("chart").innerHTML = BIZ.groups.map(g => `<div class="group"><h3>${g.title}</h3>${g.items.map(i =>
   `<button type="button" class="row book-row" data-service="${i[0]}">${SERVICE_PHOTOS[i[0]] ? `<img class="thumb" src="${SERVICE_PHOTOS[i[0]]}" alt="">` : `<span class="sw" style="--c:${g.c}"></span>`}<span class="name">${i[0]}${i[1] ? `<small>${i[1]}</small>` : ""}</span><span class="price">${priceHTML(PRICES[i[0]])}<em class="go">Prenota →</em></span></button>`).join("")}</div>`).join("")
-  + `<p class="pricenote">${Object.keys(PRICES).length ? "<span>I prezzi con «da» sono di partenza: quello finale lo valutiamo insieme in base al lavoro.</span><span>" + FIRST_VISIT + "</span>" : "Per i prezzi chiedi pure all'assistente qui sotto o scrivi a Laura su WhatsApp: ti risponde lei in base al lavoro che vuoi fare."}</p>`;
+  + `<p class="pricenote">${Object.keys(PRICES).length ? "<span>I prezzi con «da» sono di partenza: quello finale lo valutiamo insieme in base al lavoro.</span><span>" + FIRST_VISIT + "</span>" : ""}</p>`;
 $("rules").innerHTML = BIZ.rules.map(r => `<li>${r}</li>`).join("");
 $("strip").innerHTML = [...PORTFOLIO, ...PORTFOLIO].map(w => `<img src="${w.src}" alt="" loading="lazy">`).join("");
 const TONES = ["var(--lacquer)","#e6aebb","var(--plum)","#f2d5dc","#c99aa8","var(--nude)"];
@@ -788,7 +788,7 @@ REGOLE FERREE:
 - Orari: usa SOLO la lista ORARI LIBERI qui sotto. Se la cliente chiede un orario che non è nella lista, proponi i più vicini tra quelli liberi. Se la lista è vuota, raccogli giorno e fascia preferiti e spiega che Laura propone lei l'orario. Nel campo "quando" scrivi giorno e ora scelti.
 - Prezzi: sul sito non sono pubblicati. Non dare MAI cifre, nemmeno indicative: spiega che i prezzi li comunica Laura in base al lavoro e invita a scriverle su WhatsApp al 347 509 0310, oppure a prenotare e parlarne alla conferma.
 - Non indicare durate dei servizi: dipendono dalle condizioni delle unghie e le valuta Laura.
-- Durante l'appuntamento le clienti trovano TV, caffè, acqua e chiacchiere: puoi dirlo se chiedono com'è l'esperienza.
+- Durante l'appuntamento le clienti trovano TV, caffè o tisana, acqua e chiacchiere: puoi dirlo se chiedono com'è l'esperienza.
 - Per allergie, unghie danneggiate o problemi di salute, richieste di nail art complesse da preventivare, reclami, disdette o qualsiasi cosa che non sai con certezza: invita la cliente a scrivere direttamente a Laura su WhatsApp al 347 509 0310. Non dire MAI che hai avvisato Laura o che Laura la ricontatterà: dalla chat Laura non riceve questi messaggi. Segnala comunque un handoff.
 
 ORARI LIBERI: ${freeSlotsText() || "nessuno pubblicato al momento"}
@@ -1163,7 +1163,7 @@ function fallbackAnswer(text){
   if (has(["reclamo","rovinat","staccat","insoddisf"]))
     return {reply:"Mi dispiace! Scrivi pure a Laura su WhatsApp al 347 509 0310: ti risponde lei di persona.", handoff:"Cliente insoddisfatta: ricontattare"};
   if (has(["orari","aperta","quando lavori","che giorni","domenica"])) return {reply:"Laura lavora su appuntamento: dimmi che giorno e fascia oraria preferisci e ti propone lei l'orario libero più vicino."};
-  if (has(["coccol","caffè","caffe","tv","durante","esperienza","come si sta","com'è un appuntamento","com'e un appuntamento"])) return {reply:"Ti metti comoda: c'è la TV, un caffè, acqua a volontà e due chiacchiere ☕ Le coccole sono incluse!"};
+  if (has(["coccol","caffè","caffe","tisana","tv","durante","esperienza","come si sta","com'è un appuntamento","com'e un appuntamento"])) return {reply:"Ti metti comoda: c'è la TV, un caffè o una tisana, acqua a volontà e due chiacchiere ☕ Le coccole sono incluse!"};
   if (has(["quanto dura","durata","quanto tempo","ci vuole"])) return {reply:"Dipende da come arrivano le tue unghie: Laura lo valuta con te, così non ti do un tempo a caso."};
   if (has(["ciglia","sopraccigli","laminazione","cerett","epilaz","depilaz","trucco","make up","makeup","capelli","massagg","pulizia del viso","trattamento viso","trattamenti viso"])) return {reply:"No, Laura si occupa solo di unghie, di mani e piedi 💅 Se vuoi ti aiuto a prenotare una manicure, un semipermanente o una ricostruzione."};
   if (fb.active || has(["prenot","vorrei un appuntamento","fissare un appuntamento","un posto","disponibil","fissare"])){
@@ -1177,7 +1177,6 @@ function fallbackAnswer(text){
   if (has(["nail art","decoraz","french","disegn"])) return {reply:"Sì, Laura fa nail art: decorazioni, french ed effetti. Per un disegno particolare mandale una foto di riferimento!"};
   const s = findService(t);
   if (s) return {reply:`Sì, Laura fa ${s.name.toLowerCase()}${s.price ? ` (${s.price})` : ""} 💅 Vuoi prenotare?`};
-  if (has(["pagare","pagamento","pagamenti","paga","contanti","paypal","satispay","bancomat","con carta","carta di credito"])) return {reply:"Puoi pagare in contanti, con PayPal o con Satispay 😊"};
   if (has(["disdir","annull","spostare"])) return {reply:"Puoi disdire gratis fino a 24 ore prima: scrivi a Laura su WhatsApp al 347 509 0310 con il tuo nome e il giorno dell'appuntamento."};
   return {reply:"Non ne sono sicura e non voglio risponderti a caso: chiedilo direttamente a Laura su WhatsApp al 347 509 0310, ti risponde lei.", handoff:"Domanda da gestire: " + text};
 }
