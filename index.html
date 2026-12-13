@@ -201,6 +201,7 @@
   /* listino as colour chart */
   .chart{margin-top:36px;background:var(--paper);border-radius:28px;padding:10px 28px}
   .group{padding:18px 0;border-bottom:1px solid var(--line)}
+  .group:has(+ .pricenote:empty){border-bottom:0}
   .group:last-child{border-bottom:0}
   .group h3{font-size:22px;font-weight:600;margin:6px 0 8px}
   .row{display:grid;grid-template-columns:46px 1fr auto;gap:14px;align-items:center;padding:10px 0}
@@ -653,7 +654,7 @@ const SERVICE_PHOTOS = {
 const $ = id => document.getElementById(id);
 $("chart").innerHTML = BIZ.groups.map(g => `<div class="group"><h3>${g.title}</h3>${g.items.map(i =>
   `<button type="button" class="row book-row" data-service="${i[0]}">${SERVICE_PHOTOS[i[0]] ? `<img class="thumb" src="${SERVICE_PHOTOS[i[0]]}" alt="">` : `<span class="sw" style="--c:${g.c}"></span>`}<span class="name">${i[0]}${i[1] ? `<small>${i[1]}</small>` : ""}</span><span class="price">${priceHTML(PRICES[i[0]])}<em class="go">Prenota →</em></span></button>`).join("")}</div>`).join("")
-  + `<p class="pricenote">${Object.keys(PRICES).length ? "<span>I prezzi con «da» sono di partenza: quello finale lo valutiamo insieme in base al lavoro.</span><span>" + FIRST_VISIT + "</span>" : "Per i prezzi chiedi pure all'assistente qui sotto o scrivi a Laura su WhatsApp: ti risponde lei in base al lavoro che vuoi fare."}</p>`;
+  + `<p class="pricenote">${Object.keys(PRICES).length ? "<span>I prezzi con «da» sono di partenza: quello finale lo valutiamo insieme in base al lavoro.</span><span>" + FIRST_VISIT + "</span>" : ""}</p>`;
 $("rules").innerHTML = BIZ.rules.map(r => `<li>${r}</li>`).join("");
 $("strip").innerHTML = [...PORTFOLIO, ...PORTFOLIO].map(w => `<img src="${w.src}" alt="" loading="lazy">`).join("");
 const TONES = ["var(--lacquer)","#e6aebb","var(--plum)","#f2d5dc","#c99aa8","var(--nude)"];
@@ -1176,7 +1177,6 @@ function fallbackAnswer(text){
   if (has(["nail art","decoraz","french","disegn"])) return {reply:"Sì, Laura fa nail art: decorazioni, french ed effetti. Per un disegno particolare mandale una foto di riferimento!"};
   const s = findService(t);
   if (s) return {reply:`Sì, Laura fa ${s.name.toLowerCase()}${s.price ? ` (${s.price})` : ""} 💅 Vuoi prenotare?`};
-  if (has(["pagare","pagamento","pagamenti","paga","contanti","paypal","satispay","bancomat","con carta","carta di credito"])) return {reply:"Puoi pagare in contanti, con PayPal o con Satispay 😊"};
   if (has(["disdir","annull","spostare"])) return {reply:"Puoi disdire gratis fino a 24 ore prima: scrivi a Laura su WhatsApp al 347 509 0310 con il tuo nome e il giorno dell'appuntamento."};
   return {reply:"Non ne sono sicura e non voglio risponderti a caso: chiedilo direttamente a Laura su WhatsApp al 347 509 0310, ti risponde lei.", handoff:"Domanda da gestire: " + text};
 }
