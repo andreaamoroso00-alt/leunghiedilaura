@@ -91,6 +91,30 @@
   .sample-tag{display:inline-block;margin-top:16px;font-size:13px;color:var(--lacquer);background:var(--blush);border-radius:999px;padding:4px 12px;font-weight:600}
   @media (max-width:820px){.reviews{grid-template-columns:1fr}}
 
+  /* recensioni vere: elenco e modulo */
+  .review p,.review .who{overflow-wrap:anywhere}
+  .rev-note{color:var(--soft);font-size:14px;margin-top:14px}
+  .rev-box{margin-top:26px;background:var(--paper);border-radius:28px;padding:26px 24px;max-width:640px}
+  .rev-box h3{font-size:22px;font-weight:600;margin-bottom:4px}
+  .rev-form{display:grid;gap:16px;margin-top:16px}
+  .rev-form label.f{display:grid;gap:6px;font-weight:600;font-size:15px}
+  .rev-form small{color:var(--soft);font-weight:400;font-size:13px}
+  .rev-form input[type=text],.rev-form textarea{width:100%;border:1px solid var(--line);border-radius:14px;padding:11px 14px;font:inherit;font-size:16px;font-weight:400;background:var(--base);color:var(--plum)}
+  .rev-form textarea{min-height:120px;resize:vertical}
+  .vote{border:0;padding:0;margin:0}
+  .vote legend{font-weight:600;font-size:15px;padding:0;margin-bottom:4px}
+  .vote .st{display:inline-flex}
+  .vote label{position:relative;cursor:pointer;font-size:34px;line-height:1;padding:5px;color:#d9c3ca}
+  .vote input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+  .vote label:has(input:checked),.vote label:has(~ label input:checked){color:var(--lacquer)}
+  .vote label:has(input:focus-visible){outline:3px solid var(--lacquer);border-radius:8px}
+  .rev-ok{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--soft)}
+  .rev-ok input{width:20px;height:20px;margin:1px 0 0;flex:none;accent-color:var(--lacquer)}
+  .rev-trap{position:absolute;left:-9999px}
+  .rev-status{font-size:15px;font-weight:500;margin:0}
+  .rev-status:empty{display:none}
+  .rev-status.err{color:var(--lacquer)} .rev-status.ok{color:var(--ok)}
+
   /* PROVA: Chi sono con foto */
   .portrait.photo{position:relative;overflow:hidden;padding:0}
   .portrait.photo img{width:100%;height:100%;object-fit:cover}
@@ -393,6 +417,7 @@
       <li><a href="#lavori">Lavori</a></li>
       <li><a href="#disponibilita">Disponibilità</a></li>
       <li><a href="#chi-sono">Chi sono</a></li>
+      <li id="nav-rev" hidden><a href="#recensioni">Recensioni</a></li>
       <li><a href="#info">Info</a></li>
       <li><a href="tessera.html">Tessera fedeltà</a></li>
     </ul>
@@ -482,6 +507,33 @@
       <div class="review"><p>Cura dei dettagli: forma, colore e finitura li scegliamo insieme, con calma.</p><div class="who"><span>1</span>Precisione</div></div>
       <div class="review"><p>Guardo prima come stanno le tue unghie e ti consiglio cosa fare, senza forzare.</p><div class="who"><span>2</span>Ascolto</div></div>
       <div class="review"><p>Un caffè o una tisana, due chiacchiere e un momento tutto per te.</p><div class="who"><span>3</span>Coccole</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- Compare solo quando lo script del foglio Google sa gestire le recensioni (o con ?esempio nell'indirizzo) -->
+<section id="recensioni" hidden>
+  <div class="wrap">
+    <h2>Dicono di me</h2>
+    <p class="lead" id="rev-lead"></p>
+    <span class="sample-tag" id="rev-sample" hidden>Esempio: qui compariranno le recensioni vere</span>
+    <div class="reviews" id="rev-list"></div>
+    <p class="rev-note" id="rev-note" hidden>Prima di pubblicare una recensione controllo che chi l'ha scritta sia stata davvero da me.</p>
+    <div class="rev-box">
+      <h3>Lascia una recensione</h3>
+      <p class="rev-note" style="margin-top:0">Sei stata da me? Raccontami com'è andata.</p>
+      <form class="rev-form" id="rev-form" novalidate>
+        <fieldset class="vote"><legend>Il tuo voto</legend><span class="st" id="rev-stars"></span></fieldset>
+        <label class="f">La tua recensione
+          <textarea name="testo" maxlength="600" required></textarea></label>
+        <label class="f">Nome e cognome
+          <input type="text" name="nome" maxlength="80" autocomplete="name" required>
+          <small>Lo vedo solo io, per riconoscerti. Sul sito compare solo la tua iniziale.</small></label>
+        <input class="rev-trap" type="text" name="sito" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label class="rev-ok"><input type="checkbox" name="privacy" required><span>Acconsento alla pubblicazione della recensione sul sito e ho letto la <a href="privacy.html">pagina privacy</a>.</span></label>
+        <p class="rev-status" id="rev-status" role="status"></p>
+        <div><button class="btn" type="submit" id="rev-send">Invia la recensione</button></div>
+      </form>
     </div>
   </div>
 </section>
@@ -1014,11 +1066,59 @@ async function loadFromSheet(){
     const keep = new Set(slots.filter(x => x.status === "prenotato").map(x => x.id));
     slots = j.slots.filter(x => x && x.date && x.time && x.id).map(x => ({id:String(x.id), date:String(x.date), time:String(x.time), status: keep.has(String(x.id)) ? "prenotato" : "libero"}));
     slotsLoaded = true; sheetMode = true; renderAvail();
+    if (!REV_DEMO) showReviews(j.recensioni);
   } catch(e){
     if (!slotsLoaded) $("avail").innerHTML = `<div class="avail-empty">Non riesco a caricare gli orari in questo momento. Scrivi pure all'assistente: Laura ti propone lei l'orario.</div>`;
   }
 }
 let sheetMode = false;
+
+// ---------- recensioni ----------
+// Arrivano dalla scheda "Recensioni" del foglio: solo quelle con "sì" nella colonna Pubblica.
+// Con ?esempio nell'indirizzo si vede la sezione con testi finti e l'invio non parte davvero.
+const REV_DEMO = new URLSearchParams(location.search).has("esempio");
+$("rev-stars").innerHTML = [1,2,3,4,5].map(n => `<label>★<input type="radio" name="voto" value="${n}" aria-label="${n} ${n === 1 ? "stella" : "stelle"} su 5"></label>`).join("");
+function showReviews(list){
+  if (!Array.isArray(list)) return;   // script del foglio non ancora aggiornato: la sezione resta nascosta
+  $("recensioni").hidden = false; $("nav-rev").hidden = false;
+  $("rev-lead").textContent = list.length ? "Le parole di chi è già stata da me." : "Le prime recensioni arrivano presto. Vuoi essere tu a iniziare?";
+  $("rev-note").hidden = !list.length;
+  $("rev-list").hidden = !list.length;
+  $("rev-list").innerHTML = list.map(r => {
+    const v = Math.max(1, Math.min(5, Math.round(+r.voto) || 1));
+    return `<div class="review"><div class="stars" role="img" aria-label="${v} su 5">${"★".repeat(v)}${"☆".repeat(5 - v)}</div><p>${esc(r.testo)}</p><div class="who"><span aria-hidden="true">${esc(r.iniziale)}</span>Una cliente${r.mese ? " · " + esc(r.mese) : ""}</div></div>`;
+  }).join("");
+}
+function revStatus(t, kind){ $("rev-status").textContent = t; $("rev-status").className = "rev-status " + (kind || ""); }
+$("rev-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, d = new FormData(f);
+  const voto = +d.get("voto"), testo = d.get("testo").trim(), nome = d.get("nome").trim();
+  if (!voto) return revStatus("Scegli quante stelle dare.", "err");
+  if (testo.length < 5) return revStatus("Scrivi due parole su com'è andata.", "err");
+  if (nome.length < 2) return revStatus("Scrivi il tuo nome e cognome.", "err");
+  if (!d.get("privacy")) return revStatus("Per inviare serve il consenso alla pubblicazione.", "err");
+  $("rev-send").disabled = true; revStatus("Invio…");
+  let ok = REV_DEMO;
+  if (!REV_DEMO){
+    try {
+      const r = await fetch(API_URL, {method:"POST", body: JSON.stringify({action:"recensione", voto, testo, nome, privacy:true, sito:d.get("sito")})});
+      ok = !!(await r.json()).ok;
+    } catch(err){ ok = false; }
+  }
+  $("rev-send").disabled = false;
+  if (!ok) return revStatus("Non sono riuscita a inviarla. Riprova tra poco, il testo resta qui.", "err");
+  f.reset();
+  revStatus(REV_DEMO ? "Esempio: qui la cliente legge «Grazie! La leggo e poi la pubblico». Non è stato inviato niente." : "Grazie! La leggo e poi la pubblico.", "ok");
+});
+if (REV_DEMO){
+  $("rev-sample").hidden = false;
+  showReviews([
+    {voto:5, testo:"Testo di esempio. Qui si leggerà quello che ha scritto la cliente.", iniziale:"A", mese:"mese e anno"},
+    {voto:4, testo:"Secondo testo di esempio, un po' più lungo, per vedere come si dispone il riquadro quando una cliente racconta il suo appuntamento con qualche parola in più.", iniziale:"B", mese:"mese e anno"},
+    {voto:5, testo:"Terzo testo di esempio.", iniziale:"C", mese:"mese e anno"}
+  ]);
+}
 
 // ---------- chat ----------
 const history = [];

@@ -7,7 +7,11 @@
  *    salva la richiesta nel foglio "Prenotazioni" e manda due email dal Gmail di chi
  *    ha pubblicato lo script: una a Laura e una di riepilogo alla cliente.
  *
- * Il foglio resta privato: il sito riceve solo giorni e orari liberi, mai i dati delle clienti.
+ *  - riceve le recensioni delle clienti: compaiono sul sito solo quando Laura scrive "sì"
+ *    nella colonna "Pubblica" della scheda "Recensioni".
+ *
+ * Il foglio resta privato: il sito riceve giorni e orari liberi e le recensioni approvate
+ * (voto, testo, iniziale e mese), mai nomi, telefoni o email delle clienti.
  * Istruzioni passo passo: vedi ISTRUZIONI.md nella stessa cartella.
  */
 
@@ -16,6 +20,7 @@ const FOGLIO_PRENOTAZIONI = 'Prenotazioni';
 const NOME_ATTIVITA = 'Le unghie di Laura';
 const FOGLIO_TESSERE = 'Tessere';
 const FOGLIO_IMPOSTAZIONI = 'Impostazioni tessera';
+const FOGLIO_RECENSIONI = 'Recensioni';
 const SITO = 'https://leunghiedilaura.netlify.app';
 
 /** Da eseguire una volta sola: prepara i due fogli con le intestazioni giuste. */
@@ -43,6 +48,7 @@ function setup() {
   }
 
   setupTessere();
+  setupRecensioni();
 
   const vuoto = ss.getSheetByName('Foglio1') || ss.getSheetByName('Sheet1');
   if (vuoto && vuoto.getLastRow() === 0 && ss.getSheets().length > 1) ss.deleteSheet(vuoto);
@@ -66,7 +72,7 @@ function doGet(e) {
     slots.push(slotDa(quando, tz));
   });
   slots.sort(function (a, b) { return a.id < b.id ? -1 : 1; });
-  return json({ ok: true, slots: slots });
+  return json({ ok: true, slots: slots, recensioni: leggiRecensioni(tz) });
 }
 
 /** Il sito invia una richiesta di prenotazione. */
@@ -76,6 +82,7 @@ function doPost(e) {
   if (d.sito) return json({ ok: true });                    // campo trappola per i bot
   if (d.action === 'tessera_nuova') return json(nuovaTessera(d));
   if (d.action === 'tessera_notifiche') return json(salvaNotifiche(d));
+  if (d.action === 'recensione') return json(nuovaRecensione(d));
   if (d.action !== 'book') return json({ ok: false, reason: 'azione' });
 
   const nome = pulisci(d.nome, 80), servizio = pulisci(d.servizio, 80);
@@ -308,6 +315,76 @@ function inviaAvviso(titolo, testo, link) {
   if (!esito || !esito.ok) return 'Non sono riuscita a mandare l\'avviso (' + (esito && esito.reason || risposta.getResponseCode()) + '). Riprova più tardi o chiedi ad Andrea.';
   (esito.scadute || []).forEach(function (riga) { sh.getRange(riga, 8).setValue(''); });   // telefoni che non esistono più
   return 'Avviso mandato a ' + esito.inviate + (esito.inviate === 1 ? ' cliente.' : ' clienti.');
+}
+
+/* ---------- recensioni ---------- */
+/*
+ * Scheda "Recensioni": una riga per recensione. Finché "Pubblica" è vuota (o "no") sul sito
+ * non si vede niente; con "sì" compare, e rimettendo "no" sparisce.
+ */
+
+function setupRecensioni() {
+  const ss = SpreadsheetApp.getActive();
+  const sh = ss.getSheetByName(FOGLIO_RECENSIONI) || ss.insertSheet(FOGLIO_RECENSIONI);
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(['Pubblica', 'Ricevuta il', 'Nome (non va sul sito)', 'Voto', 'Recensione']);
+    sh.getRange('A1:E1').setFontWeight('bold');
+    sh.setFrozenRows(1);
+    sh.getRange('A2:A').setDataValidation(
+      SpreadsheetApp.newDataValidation().requireValueInList(['sì', 'no'], true).build());
+    sh.getRange('E2:E').setWrap(true);
+    sh.setColumnWidth(1, 90); sh.setColumnWidth(2, 140); sh.setColumnWidth(3, 180);
+    sh.setColumnWidth(4, 60); sh.setColumnWidth(5, 420);
+  }
+  return sh;
+}
+
+/** Le ultime 12 recensioni approvate, senza il nome della cliente: solo l'iniziale. */
+function leggiRecensioni(tz) {
+  const sh = SpreadsheetApp.getActive().getSheetByName(FOGLIO_RECENSIONI);
+  if (!sh) return [];
+  const mesi = ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'];
+  return sh.getDataRange().getValues().slice(1).filter(function (r) {
+    return /^s[iì]$/i.test(String(r[0]).trim()) && String(r[4]).trim();
+  }).slice(-12).reverse().map(function (r) {
+    const data = r[1] instanceof Date ? r[1] : null;
+    return {
+      voto: Math.max(1, Math.min(5, Math.round(Number(r[3])) || 1)),
+      testo: String(r[4]).trim(),
+      iniziale: String(r[2]).trim().charAt(0).toUpperCase(),
+      mese: data ? mesi[Number(Utilities.formatDate(data, tz, 'M')) - 1] + ' ' + Utilities.formatDate(data, tz, 'yyyy') : ''
+    };
+  });
+}
+
+function nuovaRecensione(d) {
+  const nome = pulisci(d.nome, 80), testo = pulisci(d.testo, 600), voto = Number(d.voto);
+  if (nome.length < 2 || testo.length < 5 || [1, 2, 3, 4, 5].indexOf(voto) < 0 || d.privacy !== true) return { ok: false, reason: 'dati' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const sh = setupRecensioni();
+    // freno contro lo spam: troppe recensioni ancora da guardare
+    const inAttesa = sh.getDataRange().getValues().slice(1).filter(function (r) { return r[1] && !String(r[0]).trim(); }).length;
+    if (inAttesa >= 100) return { ok: false, reason: 'troppe' };
+    // l'apostrofo davanti fa trattare il contenuto come testo, mai come formula
+    sh.appendRow(['', new Date(), "'" + nome, voto, "'" + testo]);
+    SpreadsheetApp.flush();
+  } finally {
+    lock.releaseLock();
+  }
+  try {
+    MailApp.sendEmail({
+      to: Session.getEffectiveUser().getEmail(),
+      subject: 'Nuova recensione dal sito: ' + voto + ' su 5',
+      body: 'Da: ' + nome + '\nVoto: ' + voto + ' su 5\n\n' + testo +
+            '\n\nPer farla comparire sul sito apri il foglio, scheda "Recensioni", e scegli "sì" nella colonna "Pubblica".\n' +
+            SpreadsheetApp.getActive().getUrl()
+    });
+  } catch (err) {
+    // la recensione è comunque salvata nel foglio
+  }
+  return { ok: true };
 }
 
 /* ---------- funzioni di servizio ---------- */

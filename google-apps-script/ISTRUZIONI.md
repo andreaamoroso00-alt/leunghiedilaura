@@ -64,3 +64,19 @@ Con lo script aggiornato il foglio gestisce anche la tessera fedeltà delle clie
 - Menu **💅 Tessera → Manda un avviso**: scrivi il messaggio e arriva sul telefono di chi ha attivato le notifiche e accettato gli avvisi.
 - Menu **💅 Tessera → Avvisa: ci sono nuove date libere**: messaggio già pronto, da usare quando aggiungi orari.
 - Il sito vede solo nome di battesimo e timbri: il telefono resta nel foglio.
+
+# Recensioni
+
+Con lo script aggiornato le clienti possono lasciare una recensione dal sito. Laura decide quali pubblicare.
+
+## Aggiornare lo script (una volta sola)
+1. Dal computer, nel foglio: **Estensioni → Apps Script**.
+2. Cancella tutto il contenuto di `Codice.gs`, incolla quello nuovo e premi **Salva**.
+3. Nel menu a tendina delle funzioni scegli **setupRecensioni** e premi **Esegui**: nel foglio compare la scheda **Recensioni**.
+4. **Esegui il deployment → Gestisci deployment → matita (Modifica) → Versione: Nuova versione → Esegui il deployment**. Non scegliere "Nuovo deployment": l'indirizzo cambierebbe e il sito non lo troverebbe più.
+
+## Come si usa
+- Quando arriva una recensione, Laura riceve un'email e trova una riga nuova nella scheda **Recensioni**.
+- Colonna **Pubblica**: scegliendo `sì` la recensione compare sul sito entro un paio di minuti; con `no`, o lasciandola vuota, non si vede.
+- Sul sito compaiono voto, testo, iniziale del nome e mese. Nome e cognome restano nel foglio.
+- Prima di pubblicare va controllato che chi scrive sia davvero una cliente (il sito lo dichiara). Il testo non va modificato e non vanno scartate le recensioni solo perché critiche.
